@@ -28,7 +28,10 @@
         "spryker/api-platform": "*",
         "spryker/code-sniffer": "*",
         "spryker/container": "*",
+        "spryker/permission": "*",
         "spryker/propel": "*",
+        "spryker/publisher": "*",
+        "spryker/queue": "*",
         "spryker/store": "*",
         "spryker/testify": "*"
     },
@@ -37,7 +40,8 @@
     },
     "autoload": {
         "psr-4": {
-            "Spryker\\": "src/Spryker/"
+            "Spryker\\": "src/Spryker/",
+            "SprykerTest\\Glue\\CompanyUsersRestApi\\Helper\\": "tests/SprykerTest/Glue/CompanyUsersRestApi/_support/Helper/"
         }
     },
     "autoload-dev": {
