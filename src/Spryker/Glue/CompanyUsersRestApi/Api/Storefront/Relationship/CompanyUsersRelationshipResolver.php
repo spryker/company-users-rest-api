@@ -9,8 +9,11 @@ declare(strict_types=1);
 
 namespace Spryker\Glue\CompanyUsersRestApi\Api\Storefront\Relationship;
 
+use ApiPlatform\Metadata\ApiProperty;
 use Generated\Api\Storefront\CompanyUsersStorefrontResource;
 use Generated\Shared\Transfer\CompanyUserTransfer;
+use ReflectionClass;
+use ReflectionProperty;
 use Spryker\ApiPlatform\Relationship\PerItemRelationshipResolverInterface;
 use Spryker\Client\CompanyUser\CompanyUserClientInterface;
 use Spryker\Client\CompanyUserStorage\CompanyUserStorageClientInterface;
@@ -20,6 +23,11 @@ use Spryker\Service\Serializer\SerializerServiceInterface;
 class CompanyUsersRelationshipResolver implements PerItemRelationshipResolverInterface
 {
     protected const string MAPPING_TYPE_UUID = 'uuid';
+
+    /**
+     * @var array<string, string|null>
+     */
+    protected array $identifierPropertyNamesIndexedByClassName = [];
 
     public function __construct(
         protected CompanyUserStorageClientInterface $companyUserStorageClient,
@@ -58,19 +66,50 @@ class CompanyUsersRelationshipResolver implements PerItemRelationshipResolverInt
 
         foreach ($parentResources as $parentResource) {
             $companyUserUuid = $parentResource->companyUserUuid ?? null;
+            $parentResourceIdentifier = $this->findParentResourceIdentifier($parentResource);
 
-            if ($companyUserUuid === null) {
+            if ($companyUserUuid === null || $parentResourceIdentifier === null) {
                 continue;
             }
 
             $companyUserTransfer = $this->findCompanyUserByUuid($companyUserUuid);
 
-            $result[$companyUserUuid] = $companyUserTransfer !== null
+            $result[$parentResourceIdentifier] = $companyUserTransfer !== null
                 ? [$this->denormalizeToResource($companyUserTransfer)]
                 : [];
         }
 
         return $result;
+    }
+
+    protected function findParentResourceIdentifier(object $parentResource): ?string
+    {
+        $className = $parentResource::class;
+
+        if (!array_key_exists($className, $this->identifierPropertyNamesIndexedByClassName)) {
+            $this->identifierPropertyNamesIndexedByClassName[$className] = $this->findIdentifierPropertyName($className);
+        }
+
+        $identifierPropertyName = $this->identifierPropertyNamesIndexedByClassName[$className];
+        $identifier = $identifierPropertyName !== null ? $parentResource->{$identifierPropertyName} : null;
+
+        return $identifier !== null ? (string)$identifier : null;
+    }
+
+    /**
+     * @param class-string $className
+     */
+    protected function findIdentifierPropertyName(string $className): ?string
+    {
+        foreach ((new ReflectionClass($className))->getProperties(ReflectionProperty::IS_PUBLIC) as $reflectionProperty) {
+            $apiPropertyAttribute = $reflectionProperty->getAttributes(ApiProperty::class)[0] ?? null;
+
+            if ($apiPropertyAttribute?->newInstance()->isIdentifier()) {
+                return $reflectionProperty->getName();
+            }
+        }
+
+        return null;
     }
 
     protected function findCompanyUserByUuid(string $uuid): ?CompanyUserTransfer
