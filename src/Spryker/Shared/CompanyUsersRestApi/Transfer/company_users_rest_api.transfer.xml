@@ -4,6 +4,7 @@
     <transfer name="Customer">
         <property name="customerReference" type="string" description="A unique reference for a customer."/>
         <property name="companyUserTransfer" type="CompanyUser" description="A data transfer object for a company user."/>
+        <property name="idCustomer" type="int"/>
     </transfer>
 
     <transfer name="CompanyUser">
@@ -16,6 +17,7 @@
         <property name="fkCompanyBusinessUnit" type="int"/>
         <property name="customer" type="Customer"/>
         <property name="companyRoleCollection" type="CompanyRoleCollection" description="A collection of company roles."/>
+        <property name="fkCustomer" type="int"/>
     </transfer>
 
     <transfer name="OauthResponse">

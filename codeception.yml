@@ -1,5 +1,6 @@
 namespace: SprykerTest
 include:
+    - tests/SprykerTest/Glue/CompanyUsersRestApi
     - tests/SprykerTest/Zed/CompanyUsersRestApi
 paths:
     tests: tests

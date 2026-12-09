@@ -87,6 +87,7 @@ class CompanyUserIdentityRequestSubscriber implements EventSubscriberInterface
                 ->setFkCompanyBusinessUnit($companyUserStorageTransfer->getIdCompanyBusinessUnit());
         }
 
+        $companyUserTransfer->setFkCustomer($customerTransfer->getIdCustomer());
         $customerTransfer->setCompanyUserTransfer($companyUserTransfer);
     }
 }
